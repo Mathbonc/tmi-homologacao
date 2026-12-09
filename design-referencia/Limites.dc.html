@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Limites de operação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F4F4F1}
+a{color:#1F4E79}a:hover{color:#163a5c}
+.mono{font-family:'IBM Plex Mono',monospace}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px}
+.t th,.t td{padding:10px 12px;text-align:left;border-bottom:1px solid #E6E5E0}
+.t thead th{color:#5B6168;font-weight:500;font-size:12px;border-bottom:1px solid #C9C8C2}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans',system-ui,sans-serif;color:#17191C;min-height:100vh">
+
+<div style="background:#17191C;color:#F4F4F1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:12px 28px">
+<div style="font-weight:700;font-size:16px">Validação de cérebros de robô</div>
+<nav style="display:flex;flex-wrap:wrap;gap:4px;font-size:14px">
+<a href="Main.dc.html" style="color:#C9CCD1;padding:7px 12px;text-decoration:none">Validação</a>
+<a href="#" style="color:#17191C;background:#F4F4F1;padding:7px 12px;border-radius:6px;text-decoration:none;font-weight:600">Limites de operação</a>
+<a href="Avulso.dc.html" style="color:#C9CCD1;padding:7px 12px;text-decoration:none">Robô avulso</a>
+<a href="Relatorio.dc.html" style="color:#C9CCD1;padding:7px 12px;text-decoration:none">Relatório</a>
+</nav>
+<span style="margin-left:auto;font-size:13px;color:#9EA4AB">Cérebro 3v2 · comparado com 3</span>
+</div>
+
+<main style="max-width:1240px;margin:0 auto;padding:26px 28px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+
+<div>
+<h1 style="margin:0;font-size:26px;letter-spacing:-0.4px">Limites de operação</h1>
+<p style="margin:6px 0 0;color:#5B6168;font-size:14px;max-width:760px">Até onde cada versão aguenta cada perturbação, medido nas <b style="color:#17191C">mesmas 45 combinações</b> que as duas versões fazem. As combinações novas da v3v2 são avaliadas à parte, abaixo.</p>
+</div>
+
+<section style="background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:6px 18px 8px;overflow-x:auto">
+<table class="t">
+<thead><tr>
+<th scope="col" style="width:26%">Perturbação</th>
+<th scope="col" style="width:15%">Cérebro 3</th>
+<th scope="col" style="width:15%">Cérebro 3v2</th>
+<th scope="col" style="width:15%">Referência</th>
+<th scope="col" style="width:29%">Leitura</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">Saída virada</th><td class="mono">até 45°</td><td class="mono" style="color:#174E80;font-weight:600">até 90° ▲</td><td class="mono">até 90°</td><td>melhorou; igual à referência</td></tr>
+<tr><th scope="row">Atraso de comando</th><td class="mono">até 0,1 s</td><td class="mono" style="color:#174E80;font-weight:600">até 0,2 s ▲</td><td class="mono">até 0,2 s</td><td>melhorou; igual à referência</td></tr>
+<tr><th scope="row">Ruído de sensor</th><td class="mono">até 30°</td><td class="mono" style="color:#174E80;font-weight:600">até 45° ▲</td><td class="mono">até 30°</td><td>melhorou; maior nível testado</td></tr>
+<tr><th scope="row">Empurrão lateral</th><td class="mono">até 1,2 m/s</td><td class="mono">até 1,2 m/s</td><td class="mono">até 1,2 m/s</td><td>igual; maior nível testado</td></tr>
+<tr><th scope="row">Obstáculo surgindo</th><td>não desvia</td><td style="color:#174E80;font-weight:600">desvia ▲</td><td>perde 5 combinações*</td><td>melhorou; o resto é limite físico</td></tr>
+</tbody>
+</table>
+<p style="margin:4px 0 6px;font-size:12px;color:#5B6168">* onde a referência também falha, é limite físico e não conta contra o cérebro.</p>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+
+<figure style="margin:0;background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:14px">
+<figcaption style="font-weight:600;font-size:14px">Saída virada</figcaption>
+<div style="font-size:12px;color:#5B6168;margin-bottom:6px">combinações com defeito do cérebro</div>
+<svg viewBox="0 0 260 150" role="img" aria-label="Defeitos por nível de saída virada: v3 0, 0, 5, 9, 6; v3v2 0, 0, 0, 4, 2" style="width:100%;height:auto">
+<line x1="20" y1="120" x2="240" y2="120" stroke="#C9C8C2"></line>
+<rect x="20" y="20" width="110" height="100" fill="#E8F1FA"></rect>
+<polyline points="20,120 75,120 130,70 185,30 240,60" fill="none" stroke="#8A9097" stroke-width="2" stroke-dasharray="5 4"></polyline>
+<polyline points="20,120 75,120 130,120 185,80 240,100" fill="none" stroke="#1F6FB2" stroke-width="2.5"></polyline>
+<g font-family="IBM Plex Mono" font-size="10" fill="#5B6168"><text x="20" y="136" text-anchor="middle">0</text><text x="75" y="136" text-anchor="middle">45</text><text x="130" y="136" text-anchor="middle">90</text><text x="185" y="136" text-anchor="middle">135</text><text x="240" y="136" text-anchor="middle">180°</text></g>
+</svg>
+</figure>
+
+<figure style="margin:0;background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:14px">
+<figcaption style="font-weight:600;font-size:14px">Atraso de comando</figcaption>
+<div style="font-size:12px;color:#5B6168;margin-bottom:6px">combinações com defeito do cérebro</div>
+<svg viewBox="0 0 260 150" role="img" aria-label="Defeitos por nível de atraso: v3 0, 0, 1, 5, 9; v3v2 0, 0, 0, 1, 2" style="width:100%;height:auto">
+<line x1="20" y1="120" x2="240" y2="120" stroke="#C9C8C2"></line>
+<rect x="20" y="20" width="110" height="100" fill="#E8F1FA"></rect>
+<polyline points="20,120 75,120 130,110 185,70 240,30" fill="none" stroke="#8A9097" stroke-width="2" stroke-dasharray="5 4"></polyline>
+<polyline points="20,120 75,120 130,120 185,110 240,100" fill="none" stroke="#1F6FB2" stroke-width="2.5"></polyline>
+<g font-family="IBM Plex Mono" font-size="10" fill="#5B6168"><text x="20" y="136" text-anchor="middle">0</text><text x="75" y="136" text-anchor="middle">0,1</text><text x="130" y="136" text-anchor="middle">0,2</text><text x="185" y="136" text-anchor="middle">0,3</text><text x="240" y="136" text-anchor="middle">0,5 s</text></g>
+</svg>
+</figure>
+
+<figure style="margin:0;background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:14px">
+<figcaption style="font-weight:600;font-size:14px">Ruído de sensor</figcaption>
+<div style="font-size:12px;color:#5B6168;margin-bottom:6px">combinações com defeito do cérebro</div>
+<svg viewBox="0 0 260 150" role="img" aria-label="Defeitos por nível de ruído: v3 0, 0, 0, 0, 2; v3v2 nenhum" style="width:100%;height:auto">
+<line x1="20" y1="120" x2="240" y2="120" stroke="#C9C8C2"></line>
+<rect x="20" y="20" width="220" height="100" fill="#E8F1FA"></rect>
+<polyline points="20,120 75,120 130,120 185,120 240,100" fill="none" stroke="#8A9097" stroke-width="2" stroke-dasharray="5 4"></polyline>
+<polyline points="20,118 75,118 130,118 185,118 240,118" fill="none" stroke="#1F6FB2" stroke-width="2.5"></polyline>
+<g font-family="IBM Plex Mono" font-size="10" fill="#5B6168"><text x="20" y="136" text-anchor="middle">0</text><text x="75" y="136" text-anchor="middle">10</text><text x="130" y="136" text-anchor="middle">20</text><text x="185" y="136" text-anchor="middle">30</text><text x="240" y="136" text-anchor="middle">45°</text></g>
+</svg>
+</figure>
+
+<figure style="margin:0;background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:14px">
+<figcaption style="font-weight:600;font-size:14px">Empurrão lateral</figcaption>
+<div style="font-size:12px;color:#5B6168;margin-bottom:6px">combinações com defeito do cérebro</div>
+<svg viewBox="0 0 260 150" role="img" aria-label="Nenhum defeito em nenhum nível de empurrão, nas duas versões" style="width:100%;height:auto">
+<line x1="20" y1="120" x2="240" y2="120" stroke="#C9C8C2"></line>
+<rect x="20" y="20" width="220" height="100" fill="#E8F1FA"></rect>
+<polyline points="20,121 75,121 130,121 185,121 240,121" fill="none" stroke="#8A9097" stroke-width="2" stroke-dasharray="5 4"></polyline>
+<polyline points="20,118 75,118 130,118 185,118 240,118" fill="none" stroke="#1F6FB2" stroke-width="2.5"></polyline>
+<g font-family="IBM Plex Mono" font-size="10" fill="#5B6168"><text x="20" y="136" text-anchor="middle">0</text><text x="75" y="136" text-anchor="middle">0,3</text><text x="130" y="136" text-anchor="middle">0,6</text><text x="185" y="136" text-anchor="middle">0,9</text><text x="240" y="136" text-anchor="middle">1,2</text></g>
+</svg>
+</figure>
+
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:#5B6168;margin-top:-8px">
+<span><i style="display:inline-block;width:18px;border-top:2.5px solid #1F6FB2;vertical-align:middle;margin-right:6px"></i>cérebro 3v2</span>
+<span><i style="display:inline-block;width:18px;border-top:2px dashed #8A9097;vertical-align:middle;margin-right:6px"></i>cérebro 3</span>
+<span><i style="display:inline-block;width:14px;height:10px;background:#E8F1FA;vertical-align:middle;margin-right:6px"></i>faixa liberada para a 3v2</span>
+</div>
+
+<section style="background:#FFFAEB;border:1px solid #E2BE6A;border-radius:9px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px">Combinações novas: só a 3v2 faz</h2>
+<p style="margin:0;font-size:14px;color:#3A3F45;max-width:820px">Carro e Empilhadeira nas rotas que começam de costas (<span class="mono">m6</span>, <span class="mono">m7</span>). Passam no nominal, mas são o ponto fraco da atualização:</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px">
+<span>Saída virada: <b class="mono" style="color:#8A2E08">falha já a 45°</b></span>
+<span>Empurrão: <b class="mono">até 0,9 m/s</b></span>
+<span>Atraso: <b class="mono">até 0,3 s</b></span>
+<span>Ruído: <b class="mono">até 45°</b></span>
+<span>Obstáculo: <b>desvia</b></span>
+</div>
+<div style="font-size:13px;color:#5B6168">→ Entram no plano de teste em campo com prioridade.</div>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
