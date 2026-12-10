@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Validação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F4F4F1}
+a{color:#1F4E79}a:hover{color:#163a5c}
+.mono{font-family:'IBM Plex Mono',monospace}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}
+.t th,.t td{padding:5px 4px;text-align:center;font-size:12px}
+.t thead th{color:#5B6168;font-weight:500;border-bottom:1px solid #DEDDD8;padding-bottom:8px}
+.t tbody th{text-align:left;font-weight:500;font-size:13px;color:#17191C;padding-right:8px;white-space:nowrap}
+.ok{display:block;height:30px;border-radius:5px;background:#E4EDE6}
+.up{display:flex;align-items:center;justify-content:center;gap:3px;height:30px;border-radius:5px;background:#DCEAF7;color:#174E80;font-weight:600;border:1.5px solid #1F6FB2}
+.sel{outline:3px solid #17191C;outline-offset:1px}
+.lg{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans',system-ui,sans-serif;color:#17191C;min-height:100vh">
+
+<div style="background:#17191C;color:#F4F4F1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:12px 28px">
+<div style="font-weight:700;font-size:16px;letter-spacing:-0.2px">Validação de cérebros de robô</div>
+<nav style="display:flex;flex-wrap:wrap;gap:4px;font-size:14px">
+<a href="#" style="color:#17191C;background:#F4F4F1;padding:7px 12px;border-radius:6px;text-decoration:none;font-weight:600">Validação</a>
+<a href="Limites.dc.html" style="color:#C9CCD1;padding:7px 12px;text-decoration:none">Limites de operação</a>
+<a href="Avulso.dc.html" style="color:#C9CCD1;padding:7px 12px;text-decoration:none">Robô avulso</a>
+<a href="Relatorio.dc.html" style="color:#C9CCD1;padding:7px 12px;text-decoration:none">Relatório</a>
+</nav>
+<a href="#" style="margin-left:auto;color:#9EA4AB;font-size:13px">O experimento que originou isto</a>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:0;align-items:stretch">
+
+<aside style="flex:1 1 280px;max-width:320px;background:#FFFFFF;border-right:1px solid #DEDDD8;padding:22px 22px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;font-size:13px">
+<section style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#5B6168">Versão em teste</h2>
+<label style="display:flex;flex-direction:column;gap:4px">Cérebro<select style="font:inherit;padding:8px;border:1px solid #C9C8C2;border-radius:6px;background:#fff"><option>Cérebro 3v2 (atualização)</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px">Comparar com<select style="font:inherit;padding:8px;border:1px solid #C9C8C2;border-radius:6px;background:#fff"><option>Cérebro 3 (instalado hoje)</option></select></label>
+</section>
+<section style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#5B6168">Operação da planta</h2>
+<div style="color:#5B6168">Robôs da frota · 7 de 7</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px">
+<label><input type="checkbox" checked> Diferencial</label><label><input type="checkbox" checked> Plataforma</label>
+<label><input type="checkbox" checked> Carro</label><label><input type="checkbox" checked> Esteira</label>
+<label><input type="checkbox" checked> Empilhadeira</label><label><input type="checkbox" checked> Omni 3</label>
+<label><input type="checkbox" checked> Mecanum</label>
+</div>
+<div style="color:#5B6168;margin-top:4px">Rotas usadas · 7 de 7</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px" class="mono">
+<span style="padding:3px 7px;border-radius:4px;background:#17191C;color:#fff">m1</span><span style="padding:3px 7px;border-radius:4px;background:#17191C;color:#fff">m2</span><span style="padding:3px 7px;border-radius:4px;background:#17191C;color:#fff">m3</span><span style="padding:3px 7px;border-radius:4px;background:#17191C;color:#fff">m4</span><span style="padding:3px 7px;border-radius:4px;background:#17191C;color:#fff">m5</span><span style="padding:3px 7px;border-radius:4px;background:#17191C;color:#fff">m6</span><span style="padding:3px 7px;border-radius:4px;background:#17191C;color:#fff">m7</span>
+</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#5B6168">Critérios de aceite</h2>
+<div style="display:flex;justify-content:space-between"><span>Taxa mínima por combinação</span><b class="mono">90%</b></div>
+<div style="display:flex;justify-content:space-between"><span>Gravidade proibida</span><b>colisão grave</b></div>
+<div style="display:flex;justify-content:space-between"><span>Ruído mínimo tolerado</span><b class="mono">10°</b></div>
+<div style="display:flex;justify-content:space-between"><span>Atraso mínimo tolerado</span><b class="mono">0,1 s</b></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:6px">
+<h2 style="margin:0;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#5B6168">Escopo declarado pelo fornecedor</h2>
+<label><input type="checkbox" checked> Tração diferencial</label>
+<label><input type="checkbox" checked> Direção com eixo fixo (carro)</label>
+<label><input type="checkbox" checked> Puxados por roda direcional</label>
+<label><input type="checkbox" checked> Holonômicos (omni, mecanum)</label>
+</section>
+<a href="Relatorio.dc.html" style="display:block;text-align:center;background:#1F4E79;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:12px;border-radius:7px">Gerar relatório</a>
+</aside>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px">
+<div style="flex:1 1 420px">
+<div style="font-size:13px;color:#5B6168">Atualização de software · comparação de versões</div>
+<h1 style="margin:2px 0 0;font-size:26px;letter-spacing:-0.4px">Cérebro 3v2 comparado com o cérebro 3</h1>
+</div>
+<span style="background:#FBE7B5;color:#6B4400;font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid #E2BE6A">Apto · 4 rotas novas com ressalva</span>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<div style="background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:14px 16px"><div class="mono" style="font-size:28px;font-weight:500">49/49</div><div style="font-size:13px;color:#5B6168">combinações robô × rota aprovadas</div></div>
+<div style="background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:14px 16px"><div class="mono" style="font-size:28px;font-weight:500;color:#174E80">+4</div><div style="font-size:13px;color:#5B6168">combinações novas (carro e empilhadeira de costas)</div></div>
+<div style="background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:14px 16px"><div class="mono" style="font-size:28px;font-weight:500">0</div><div style="font-size:13px;color:#5B6168">regressões no que a v3 já fazia</div></div>
+<div style="background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:14px 16px"><div class="mono" style="font-size:28px;font-weight:500">5</div><div style="font-size:13px;color:#5B6168">testes recomendados em campo</div></div>
+</div>
+
+<div style="background:#FFFAEB;border:1px solid #E2BE6A;border-radius:9px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:14px">
+<b style="color:#6B4400">Antes de usar as rotas novas:</b>
+<span>As 4 combinações que a v3v2 passou a fazer são frágeis: com a saída virada, falham já a <b class="mono">45°</b>. Testar em campo primeiro.</span>
+<a href="Limites.dc.html" style="margin-left:auto">Ver em Limites de operação →</a>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+
+<section style="flex:1 1 520px;min-width:0;background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:16px 18px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:12px">
+<h2 style="margin:0;font-size:16px">Resultado por robô e rota</h2>
+<label style="font-size:13px;color:#5B6168;margin-left:auto">Condição <select style="font:inherit;padding:5px 8px;border:1px solid #C9C8C2;border-radius:6px;background:#fff;color:#17191C"><option>Nominal</option></select></label>
+</div>
+<div style="overflow-x:auto">
+<table class="t">
+<thead><tr>
+<th scope="col" style="width:23%;text-align:left">Robô</th>
+<th scope="col" style="width:11%"><span class="mono">m1</span><br>D1→A</th>
+<th scope="col" style="width:11%"><span class="mono">m2</span><br>D3→B</th>
+<th scope="col" style="width:11%"><span class="mono">m3</span><br>D2→C</th>
+<th scope="col" style="width:11%"><span class="mono">m4</span><br>D1→E</th>
+<th scope="col" style="width:11%"><span class="mono">m5</span><br>D3→D</th>
+<th scope="col" style="width:11%"><span class="mono">m6</span><br>D2→A ↺</th>
+<th scope="col" style="width:11%"><span class="mono">m7</span><br>D1→D ↺</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">Carrinho diferencial</th><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td></tr>
+<tr><th scope="row">Plataforma 4×4</th><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td></tr>
+<tr><th scope="row">Carro com direção</th><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="up sel mono">▲ novo</span></td><td><span class="up mono">▲ novo</span></td></tr>
+<tr><th scope="row">Esteira de carga</th><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td></tr>
+<tr><th scope="row">Empilhadeira</th><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="up mono">▲ novo</span></td><td><span class="up mono">▲ novo</span></td></tr>
+<tr><th scope="row">Omni de 3 rodas</th><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td></tr>
+<tr><th scope="row">Mecanum 4×4</th><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td><td><span class="ok"></span></td></tr>
+</tbody>
+</table>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:12px;color:#5B6168">
+<span><i class="lg" style="background:#E4EDE6"></i>aprovado</span>
+<span><i class="lg" style="background:#DCEAF7;border:1.5px solid #1F6FB2"></i>melhorou desde a v3</span>
+<span><i class="lg" style="background:#FCE7DA;border:1.5px solid #C2410C"></i>piorou desde a v3</span>
+<span><i class="lg" style="background:#FBE7B5"></i>testar em campo</span>
+<span><i class="lg" style="background:#7E2614"></i>defeito do cérebro</span>
+<span><i class="lg" style="background:repeating-linear-gradient(45deg,#D5D7DA 0 3px,#EEEFF0 3px 6px)"></i>limite físico (nenhum piloto consegue)</span>
+</div>
+</section>
+
+<section style="flex:1 1 340px;max-width:420px;min-width:0;background:#fff;border:1px solid #DEDDD8;border-radius:9px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<div>
+<div style="font-size:12px;color:#5B6168">Combinação selecionada</div>
+<h2 style="margin:2px 0 0;font-size:16px">Carro com direção · <span class="mono">m6</span> Doca 2 → Estação A, de costas</h2>
+</div>
+<table class="t" style="font-size:13px">
+<thead><tr><th scope="col" style="width:40%;text-align:left">Piloto</th><th scope="col" style="width:30%">Chegou</th><th scope="col" style="width:30%">Pior caso</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cérebro 3</th><td class="mono" style="color:#7E2614;font-weight:600">0/6</td><td>colisão grave</td></tr>
+<tr><th scope="row">Cérebro 3v2</th><td class="mono" style="color:#174E80;font-weight:600">6/6</td><td>—</td></tr>
+<tr><th scope="row">Referência</th><td class="mono">6/6</td><td>—</td></tr>
+</tbody>
+</table>
+<div style="position:relative;height:210px;background:#E7E5DF;border:2px solid #3A3F45;border-radius:4px;overflow:hidden" aria-label="Replay da corrida, vista de cima do galpão">
+<div style="position:absolute;left:0;top:30%;width:5%;height:48%;background:#3A4A5C"></div>
+<div style="position:absolute;left:21%;top:30%;width:6%;height:48%;background:#3A4A5C"></div>
+<div style="position:absolute;left:44%;top:30%;width:6%;height:48%;background:#3A4A5C"></div>
+<div style="position:absolute;left:64%;top:30%;width:6%;height:48%;background:#3A4A5C"></div>
+<div style="position:absolute;left:86%;top:30%;width:14%;height:48%;background:#3A4A5C"></div>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M57 88 C 60 80, 52 76, 40 82 C 30 86, 18 84, 14 74 L 13 30 C 13 18, 13 14, 13 10" fill="none" stroke="#1F6FB2" stroke-width="1.6" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"></path></svg>
+<div style="position:absolute;left:10%;top:4%;width:22px;height:22px;border-radius:50%;border:2px solid #2E7D4F;background:#E4EDE6;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#2E7D4F">A</div>
+<div style="position:absolute;left:53%;top:82%;width:22px;height:14px;background:#E08A2E;border-radius:3px"></div>
+<div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#3A3F45">Doca 2 · semente <span class="mono">1003</span></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px">
+<button style="font:inherit;font-weight:600;padding:7px 14px;border-radius:6px;border:0;background:#17191C;color:#fff">▶ Reproduzir</button>
+<button style="font:inherit;padding:7px 10px;border-radius:6px;border:1px solid #C9C8C2;background:#fff">v3</button>
+<button style="font:inherit;padding:7px 10px;border-radius:6px;border:1.5px solid #17191C;background:#F4F4F1">v3v2</button>
+<button style="font:inherit;padding:7px 10px;border-radius:6px;border:1px solid #C9C8C2;background:#fff">referência</button>
+<button style="font:inherit;padding:7px 10px;border-radius:6px;border:1px solid #C9C8C2;background:#fff">todos os rastros</button>
+</div>
+<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5B6168;border-top:1px solid #DEDDD8;padding-top:10px">
+<span>Sementes <span class="mono">1000–1005</span> · mesmas para os três pilotos</span>
+<a href="#">Copiar link desta corrida</a>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

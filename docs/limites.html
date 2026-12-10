@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limites de operação · Validação de cérebros de robô</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ui/base.css">
+<style>
+  .intro-lim { margin: 6px 0 0; color: var(--tinta-suave); font-size: 14px; max-width: 760px; }
+  .intro-lim b { color: var(--tinta); }
+  .tabela { padding: 6px 18px 8px; overflow-x: auto; }
+  .tabela .t th, .tabela .t td { text-align: left; font-size: 13px; padding: 9px 8px; border-bottom: 1px solid var(--linha); }
+  .tabela .t tbody tr:last-child th, .tabela .t tbody tr:last-child td { border-bottom: 0; }
+  .tabela .melhorou { color: var(--melhor-texto); font-weight: 600; }
+  .tabela .piorou { color: var(--pior-texto); font-weight: 600; }
+  .nota-t { margin: 4px 0 6px; font-size: 12px; color: var(--tinta-suave); }
+  .graficos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .graficos figure { margin: 0; background: var(--superficie); border: 1px solid var(--linha); border-radius: 9px; padding: 14px; }
+  .graficos figcaption { font-weight: 600; font-size: 14px; }
+  .graficos .sub2 { font-size: 12px; color: var(--tinta-suave); margin-bottom: 6px; }
+  .graficos svg { width: 100%; height: auto; display: block; }
+  .graficos svg a rect.alvo { fill: transparent; cursor: pointer; }
+  .graficos svg a:hover rect.alvo, .graficos svg a:focus rect.alvo { fill: rgba(23,25,28,.06); }
+  .graficos svg a.atual text { font-weight: 700; fill: var(--tinta); }
+  .leg-graf { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 12px; color: var(--tinta-suave); margin-top: -8px; }
+  .novas { background: var(--ressalva-fundo); border: 1px solid var(--ressalva-borda); border-radius: 9px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .novas p { margin: 0; font-size: 14px; color: #3A3F45; max-width: 820px; }
+  .novas .itens { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; }
+  .novas .fragil { color: var(--pior-texto); }
+  .carregando { color: var(--tinta-suave); }
+  @media (max-width: 1000px) { .graficos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header id="barra"></header>
+<main class="pagina" id="conteudo">
+  <div>
+    <h1>Limites de operação</h1>
+    <p class="intro-lim" id="intro"></p>
+  </div>
+  <div class="carregando" id="carregando">Carregando o pré-cálculo…</div>
+  <section class="cartao tabela" id="tabela" hidden></section>
+  <section class="graficos" id="graficos" hidden></section>
+  <div class="leg-graf" id="leg-graf" hidden></div>
+  <section class="novas" id="novas" hidden></section>
+</main>
+<script type="module" src="limites.js"></script>
+</body>
+</html>

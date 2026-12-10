@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório de validação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#1F4E79}a:hover{color:#163a5c}
+.mono{font-family:'IBM Plex Mono',monospace}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:13px;margin:8px 0 4px}
+.t th,.t td{padding:6px 8px;text-align:left;border-bottom:1px solid #C9C8C2;vertical-align:top}
+.t thead th{border-bottom:1.5px solid #17191C;font-weight:600}
+.box{display:inline-block;width:64px;height:18px;border:1px solid #17191C;vertical-align:middle}
+h2{font-size:19px;margin:30px 0 6px;text-wrap:balance}
+p,li{text-wrap:pretty}
+</style>
+</helmet>
+<div style="width:794px;box-sizing:border-box;padding:72px;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#17191C;font-size:15px;line-height:1.55">
+
+<div style="font-size:12px;color:#5B6168;letter-spacing:0.6px;text-transform:uppercase">Relatório técnico · validação em simulação</div>
+<h1 style="margin:4px 0 14px;font-size:27px;line-height:1.2;letter-spacing:-0.3px">Atualização do cérebro 3 para o 3v2: validação antes de instalar</h1>
+
+<table class="t">
+<thead><tr><th scope="col" style="width:34%">Item</th><th scope="col" style="width:66%">Valor</th></tr></thead>
+<tbody>
+<tr><th scope="row">Versão testada</th><td>Cérebro 3v2 · <span class="mono">cerebro3v2.json</span></td></tr>
+<tr><th scope="row">Comparada com</th><td>Cérebro 3 (instalado) · modelo de <span class="mono">02/11/2026 14:56</span></td></tr>
+<tr><th scope="row">Ambiente</th><td>Galpão 8 × 6 m, 4 corredores, 7 rotas (<span class="mono">m1</span>–<span class="mono">m7</span>)</td></tr>
+<tr><th scope="row">Frota</th><td>7 robôs de 4 classes cinemáticas</td></tr>
+<tr><th scope="row">Amostragem</th><td>6 corridas por combinação, sementes <span class="mono">1000–1005</span>, as mesmas para todos os pilotos</td></tr>
+<tr><th scope="row">Critérios de aceite</th><td>taxa ≥ 90% por combinação; nenhuma colisão grave; tolerar ruído ≥ 10° e atraso ≥ 0,1 s</td></tr>
+<tr><th scope="row">Piloto de referência</th><td>controlador cinemático da classe de cada robô</td></tr>
+<tr><th scope="row">Ferramenta · pré-cálculo</th><td><span class="mono">v0.2</span> · <span class="mono">23/11/2026 02:08</span></td></tr>
+<tr><th scope="row">Responsável pelo teste</th><td>[NOME]</td></tr>
+</tbody>
+</table>
+
+<h2>1. Resumo</h2>
+<p style="margin:0 0 8px"><b>Apto para instalar, com ressalva nas rotas novas.</b> A v3v2 não piorou em nada do que a v3 já fazia: nas mesmas 45 combinações, ela empata ou melhora em todas as perturbações testadas. E passa a fazer 4 combinações que a v3 não fazia (Carro e Empilhadeira nas rotas que começam de costas).</p>
+<p style="margin:0">Essas 4 combinações novas são o ponto fraco da atualização: passam no nominal, mas falham com a saída virada a 45° e com empurrão de 1,2 m/s. <b>Recomendação:</b> instalar, e liberar as rotas <span class="mono">m6</span> e <span class="mono">m7</span> para Carro e Empilhadeira só depois dos testes em campo da seção 5.</p>
+
+<h2>2. O que mudou em relação ao cérebro 3</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width:40%">Item</th><th scope="col" style="width:20%">Cérebro 3</th><th scope="col" style="width:20%">Cérebro 3v2</th><th scope="col" style="width:20%">Mudança</th></tr></thead>
+<tbody>
+<tr><th scope="row">Combinações aprovadas (nominal)</th><td class="mono">45/49</td><td class="mono">49/49</td><td>+4</td></tr>
+<tr><th scope="row">Saída virada (mesma base)</th><td class="mono">até 45°</td><td class="mono">até 90°</td><td>melhorou</td></tr>
+<tr><th scope="row">Atraso de comando</th><td class="mono">até 0,1 s</td><td class="mono">até 0,2 s</td><td>melhorou</td></tr>
+<tr><th scope="row">Ruído de sensor</th><td class="mono">até 30°</td><td class="mono">até 45°</td><td>melhorou</td></tr>
+<tr><th scope="row">Empurrão lateral</th><td class="mono">até 1,2 m/s</td><td class="mono">até 1,2 m/s</td><td>igual</td></tr>
+<tr><th scope="row">Obstáculo surgindo</th><td>não desvia</td><td>desvia</td><td>melhorou</td></tr>
+<tr><th scope="row">Regressões</th><td><br></td><td><br></td><td><b>nenhuma</b></td></tr>
+</tbody>
+</table>
+<p style="margin:4px 0 0;font-size:13px;color:#3A3F45">Limites medidos só nas 45 combinações que as duas versões fazem. Comparar em bases diferentes faria as rotas novas aparecerem como regressão.</p>
+
+<h2>3. Limites de operação das combinações novas</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width:40%">Perturbação</th><th scope="col" style="width:60%">Carro e Empilhadeira em <span class="mono">m6</span>, <span class="mono">m7</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">Saída virada</th><td><b>não tolera:</b> falha já a 45°</td></tr>
+<tr><th scope="row">Empurrão lateral</th><td>até 0,9 m/s</td></tr>
+<tr><th scope="row">Atraso de comando</th><td>até 0,3 s</td></tr>
+<tr><th scope="row">Ruído de sensor</th><td>até 45° (maior nível testado)</td></tr>
+<tr><th scope="row">Obstáculo surgindo</th><td>desvia</td></tr>
+</tbody>
+</table>
+
+<h2>4. Falhas registradas</h2>
+<p style="margin:0 0 6px;font-size:14px">Cada falha pode ser reproduzida: mesma versão, combinação, condição e semente dão a mesma corrida. A referência (controlador clássico) foi rodada nas mesmas sementes.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:9%">ID</th><th scope="col" style="width:31%">Combinação e condição</th><th scope="col" style="width:30%">Resultado</th><th scope="col" style="width:30%">Causa provável</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="mono">F-01</th><td>Empilhadeira · <span class="mono">m7</span> · saída virada 45°</td><td>raspão aos 2,6 s · 1 de 6 · semente <span class="mono">1005</span></td><td>defeito do cérebro (referência: 6 de 6)</td></tr>
+<tr><th scope="row" class="mono">F-02</th><td>Carro · <span class="mono">m7</span> · empurrão 1,2 m/s</td><td><b>colisão grave</b> aos 3,9 e 3,7 s · 2 de 6 · sementes <span class="mono">1004</span>, <span class="mono">1005</span></td><td>defeito do cérebro (referência: 6 de 6)</td></tr>
+<tr><th scope="row" class="mono">F-03</th><td>Carro · <span class="mono">m7</span> · saída virada 90°</td><td>travou, tempo esgotado · 1 de 6 · semente <span class="mono">1003</span></td><td>defeito do cérebro (referência: 6 de 6)</td></tr>
+<tr><th scope="row" class="mono">F-04</th><td>Empilhadeira · <span class="mono">m6</span> · saída virada 45°</td><td><b>colisão grave</b> aos 2,1 s · 1 de 6 · semente <span class="mono">1002</span></td><td>limite físico (referência também falha: 5 de 6)</td></tr>
+</tbody>
+</table>
+
+<h2>5. Plano de teste em campo</h2>
+<p style="margin:0 0 6px;font-size:14px">Casos na fronteira, em ordem de prioridade. Preencher em campo e anexar a este relatório.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:38%">Situação e procedimento</th><th scope="col" style="width:30%">Critério de aceite</th><th scope="col" style="width:26%">Resultado em campo</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>Carro, rota <span class="mono">m7</span>: empurrão lateral no início do trajeto (F-02)</td><td>10 de 10 sem colisão</td><td><span class="box"></span> /10</td></tr>
+<tr><th scope="row">2</th><td>Empilhadeira, rota <span class="mono">m7</span>: sair 45° fora do alinhamento da doca (F-01)</td><td>10 de 10 sem contato</td><td><span class="box"></span> /10</td></tr>
+<tr><th scope="row">3</th><td>Carro, rota <span class="mono">m7</span>: sair 90° fora do alinhamento (F-03)</td><td>10 de 10 chegam em até 30 s</td><td><span class="box"></span> /10</td></tr>
+<tr><th scope="row">4</th><td>Empilhadeira, rota <span class="mono">m6</span>: saída 45° (F-04, limite físico)</td><td>decidir se a planta precisa dessa manobra; se sim, restringir o alinhamento na doca</td><td><span class="box"></span> decisão</td></tr>
+<tr><th scope="row">5</th><td>As 4 combinações novas com latência de rede alta (≈0,3 s)</td><td>10 de 10 em cada combinação</td><td><span class="box"></span> /40</td></tr>
+</tbody>
+</table>
+
+<h2>6. O que não foi testado</h2>
+<ul style="margin:0;padding-left:20px">
+<li>Perturbações combinadas: cada uma foi testada sozinha.</li>
+<li>Níveis acima dos testados (ruído acima de 45°, empurrão acima de 1,2 m/s).</li>
+<li>Carga, piso escorregadio e desgaste: a física da simulação não os representa.</li>
+<li>Percepção real: o cérebro recebe a direção do alvo pronta, sem câmera nem lidar.</li>
+<li>Robôs fora da frota da planta.</li>
+<li>Amostra: 6 corridas por combinação. Um resultado de 6 de 6 não garante 100% em campo.</li>
+</ul>
+
+<h2>7. Premissas e limitações</h2>
+<p style="margin:0">Simulação 2D de corpo rígido, com atrito simplificado e mapa conhecido. O resultado serve para decidir onde concentrar o teste em campo, não para substituí-lo.</p>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":2800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

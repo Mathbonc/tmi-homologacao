@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validação · Validação de cérebros de robô</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ui/base.css">
+<style>
+  .layout { display: flex; flex-wrap: wrap; align-items: stretch; }
+  /* barra lateral de configuração */
+  .lateral { flex: 1 1 280px; max-width: 320px; background: var(--superficie); border-right: 1px solid var(--linha); padding: 22px 22px 28px; display: flex; flex-direction: column; gap: 22px; font-size: 13px; }
+  .lateral section { display: flex; flex-direction: column; gap: 8px; }
+  .lateral h2 { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--tinta-suave); font-weight: 600; }
+  .lateral label.campo { display: flex; flex-direction: column; gap: 4px; }
+  .lateral .contador { color: var(--tinta-suave); }
+  .grade-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+  .grade-checks label, .escopo label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .rotas { display: flex; flex-wrap: wrap; gap: 4px; }
+  .rota { font: 13px var(--mono); padding: 3px 7px; border-radius: 4px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); cursor: pointer; }
+  .rota[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  .criterio { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .criterio select { border: 0; padding: 2px 0 2px 4px; font-weight: 700; text-align: right; background: transparent; cursor: pointer; }
+  .criterio select:hover { background: var(--fundo); }
+  .criterio select.num { font-family: var(--mono); }
+  /* área principal */
+  .principal { flex: 999 1 560px; min-width: 0; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 18px; }
+  .cabecalho { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; }
+  .cabecalho > div { flex: 1 1 420px; }
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .numero { background: var(--superficie); border: 1px solid var(--linha); border-radius: 9px; padding: 14px 16px; }
+  .numero .v { font: 500 28px var(--mono); }
+  .numero .v.melhor { color: var(--melhor-texto); }
+  .numero .v.pior { color: var(--pior-texto); }
+  .numero .r { font-size: 13px; color: var(--tinta-suave); }
+  .aviso a { margin-left: auto; }
+  .lado { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .bloco-grade { flex: 1 1 520px; min-width: 0; }
+  .bloco-grade .topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+  .bloco-grade .topo label { font-size: 13px; color: var(--tinta-suave); margin-left: auto; }
+  .bloco-grade .topo select { color: var(--tinta); }
+  .grade th.col { width: 11%; }
+  .grade th.col small { display: block; font-family: var(--sans); }
+  .grade th.robo { width: 23%; }
+  .grade tr.fora th { color: var(--tinta-suave); font-weight: 400; }
+  .rodape-grade { margin-top: 10px; font-size: 12px; color: var(--tinta-suave); }
+  /* painel fixo da combinação */
+  .painel { flex: 1 1 340px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
+  .painel h2 .mono { font-weight: 600; }
+  .pilotos { font-size: 13px; }
+  .pilotos td, .pilotos th { font-size: 13px; }
+  .pilotos td.mono { font-weight: 600; }
+  .pilotos .falha { color: var(--defeito); }
+  .pilotos .melhor { color: var(--melhor-texto); }
+  .galpao { position: relative; border: 2px solid #3A3F45; border-radius: 4px; overflow: hidden; background: #E7E5DF; }
+  .galpao canvas { display: block; width: 100%; height: auto; }
+  .galpao .rotulo { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: #3A3F45; background: rgba(255,255,255,.8); padding: 1px 5px; border-radius: 3px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+  .corridas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--tinta-suave); }
+  .semente { font: 12px var(--mono); padding: 3px 6px; border-radius: 4px; border: 1px solid var(--linha-forte); background: #fff; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+  .semente[aria-pressed="true"] { border: 1.5px solid var(--tinta); background: var(--fundo); }
+  .semente i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .status { font-size: 12px; color: var(--tinta-suave); min-height: 1.4em; }
+  .status b.ok { color: #1E5A35; } .status b.mal { color: var(--defeito); }
+  .status .alerta { color: var(--pior-texto); }
+  .pe { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--tinta-suave); border-top: 1px solid var(--linha); padding-top: 10px; }
+  .pe button { border: 0; background: none; padding: 0; color: var(--primaria); text-decoration: underline; cursor: pointer; font-size: 12px; }
+  .vazio { color: var(--tinta-suave); font-size: 13px; }
+  .carregando { padding: 40px 28px; color: var(--tinta-suave); }
+  @media (max-width: 900px) {
+    .lateral { max-width: none; border-right: 0; border-bottom: 1px solid var(--linha); }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .painel { position: static; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<header id="barra"></header>
+<div class="layout">
+
+<aside class="lateral" aria-label="Configuração do teste">
+  <section>
+    <h2>Versão em teste</h2>
+    <label class="campo">Cérebro <select id="sel-cerebro"></select></label>
+    <label class="campo">Comparar com <select id="sel-comparar"></select></label>
+  </section>
+  <section>
+    <h2>Operação da planta</h2>
+    <div class="contador" id="cont-robos"></div>
+    <div class="grade-checks" id="robos"></div>
+    <div class="contador" id="cont-rotas" style="margin-top:4px"></div>
+    <div class="rotas" id="rotas"></div>
+  </section>
+  <section>
+    <h2>Critérios de aceite</h2>
+    <div class="criterio"><span>Taxa mínima por combinação</span><select id="sel-tol" class="num" aria-label="Taxa mínima por combinação" title="Com 6 corridas por combinação, 90% exige 6 de 6"></select></div>
+    <div class="criterio"><span>Gravidade proibida</span><select id="sel-proibida" aria-label="Gravidade proibida"></select></div>
+    <div class="criterio"><span>Ruído mínimo tolerado</span><select id="sel-min-ruido" class="num" aria-label="Ruído mínimo tolerado"></select></div>
+    <div class="criterio"><span>Atraso mínimo tolerado</span><select id="sel-min-atraso" class="num" aria-label="Atraso mínimo tolerado"></select></div>
+  </section>
+  <section class="escopo">
+    <h2>Escopo declarado pelo fornecedor</h2>
+    <div id="escopo" style="display:flex;flex-direction:column;gap:6px"></div>
+  </section>
+  <a class="botao-primario" id="gerar" href="relatorio.html">Gerar relatório</a>
+</aside>
+
+<main class="principal" id="principal">
+  <div class="carregando" id="carregando">Carregando o pré-cálculo…</div>
+
+  <div class="cabecalho" hidden>
+    <div>
+      <div class="sub" id="tipo"></div>
+      <h1 id="titulo"></h1>
+    </div>
+    <span class="selo" id="selo"></span>
+  </div>
+
+  <div class="numeros" hidden>
+    <div class="numero"><div class="v" id="n-aprovadas"></div><div class="r">combinações robô × rota aprovadas</div></div>
+    <div class="numero"><div class="v" id="n-novas"></div><div class="r" id="r-novas"></div></div>
+    <div class="numero"><div class="v" id="n-regressoes"></div><div class="r" id="r-regressoes"></div></div>
+    <div class="numero"><div class="v" id="n-campo"></div><div class="r">testes recomendados em campo</div></div>
+  </div>
+
+  <div class="aviso" id="aviso" hidden></div>
+
+  <div class="lado" hidden>
+    <section class="cartao bloco-grade" aria-labelledby="t-grade">
+      <div class="topo">
+        <h2 id="t-grade">Resultado por robô e rota</h2>
+        <label>Condição <select class="pequeno" id="sel-cond"></select></label>
+      </div>
+      <div style="overflow-x:auto"><table class="t grade" id="grade"></table></div>
+      <div class="legenda" id="legenda" style="margin-top:14px"></div>
+      <div class="rodape-grade" id="rodape-grade"></div>
+    </section>
+
+    <section class="cartao painel" aria-live="polite">
+      <div id="painel-vazio" class="vazio">Clique numa combinação da grade para ver as corridas.</div>
+      <div id="painel-cel" hidden style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <div class="sub">Combinação selecionada</div>
+          <h2 id="p-titulo"></h2>
+          <div class="sub" id="p-cond"></div>
+        </div>
+        <table class="t pilotos">
+          <thead><tr><th scope="col" style="width:40%;text-align:left">Piloto</th><th scope="col" style="width:30%">Chegou</th><th scope="col" style="width:30%">Pior caso</th></tr></thead>
+          <tbody id="p-pilotos"></tbody>
+        </table>
+        <div class="galpao" aria-label="Replay da corrida, vista de cima do galpão">
+          <canvas id="cv" width="760" height="580"></canvas>
+          <div class="rotulo" id="p-rotulo"></div>
+        </div>
+        <div class="acoes">
+          <button class="botao escuro" id="b-play">▶ Reproduzir</button>
+          <span id="b-pilotos" style="display:contents"></span>
+          <button class="botao" id="b-rastros" title="O robô desta linha nas 7 rotas, uma corrida por rota; numa rota em que as corridas divergem, todas">todos os rastros</button>
+        </div>
+        <div class="corridas" id="p-corridas"></div>
+        <div class="status" id="p-status"></div>
+        <div class="pe">
+          <span id="p-sementes"></span>
+          <button id="b-link">Copiar link desta corrida</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+<script type="module" src="validacao.js"></script>
+</body>
+</html>
