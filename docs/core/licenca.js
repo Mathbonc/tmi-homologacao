@@ -240,7 +240,6 @@ export const PROIBIDAS = {
   grave: 'colisão grave', colisao: 'qualquer colisão (grave ou raspão)',
   quase: 'qualquer colisão ou quase-acidente', nenhuma: 'nenhuma'
 };
-const maisRigida = (a, b) => ORDEM_PROIBIDA.indexOf(b) > ORDEM_PROIBIDA.indexOf(a) ? b : a;
 // Nome de cada origem de restrição na interface.
 export const NOME_GRUPO = { criterios: 'critérios de aceite', fornecedor: 'escopo declarado pelo fornecedor', planta: 'operação da planta' };
 
@@ -273,37 +272,14 @@ export function aplicarConfiguracao(cfg, robos, missoes) {
   };
 }
 
-// --- compatibilidade: só para a cópia de segurança docs/licenca-antiga.js (apagada na etapa 7).
-// Traduz o formato antigo (certificadora / fabricante / fábrica) para a configuração e devolve as
-// origens com os nomes antigos.
-export const NOME_CAMADA = { certificadora: 'certificadora', fabricante: 'fabricante do cérebro', fabrica: 'fábrica usuária' };
-export function camadasPadrao() {
-  const c = configPadrao();
-  return {
-    certificadora: { tol: c.tol, proibida: c.proibida, minimos: { ...c.minimos } },
-    fabricante: { classes: c.escopo },
-    fabrica: { robos: c.robos, missoes: c.rotas, proibida: null }
-  };
-}
-export function aplicarCamadas(cam, robos, missoes) {
-  const cert = cam.certificadora, usu = cam.fabrica;
-  const proibida = usu.proibida ? maisRigida(cert.proibida, usu.proibida) : cert.proibida;
-  const r = aplicarConfiguracao({ tol: cert.tol, proibida, minimos: cert.minimos, escopo: cam.fabricante.classes,
-                                  robos: usu.robos, rotas: usu.missoes }, robos, missoes);
-  const antiga = { planta: 'fabrica', fornecedor: 'fabricante' };
-  return { ...r, origemTol: 'certificadora', origemProibida: proibida !== cert.proibida ? 'fabrica' : 'certificadora',
-           foraEscopo: r.foraEscopo.map(i => ({ ...i, origem: antiga[i.origem] })) };
-}
-
 // ------------------------------------------------------------------ cartão (4.4)
 // dados: { condId: { robo: { missao: célula } } } do cérebro; esp: o mesmo do especialista.
 // Devolve um objeto com tudo o que o cartão mostra; a página e o texto do terminal só formatam.
 // config (opcional): aplica a configuração do teste (escopo, tolerância, gravidade proibida, mínimos).
-// camadas: o mesmo no formato antigo (só para licenca-antiga.js).
-export function montarCartao({ piloto, dados, esp, robos, missoes, opc = {}, config = null, camadas = null }) {
+export function montarCartao({ piloto, dados, esp, robos, missoes, opc = {}, config = null }) {
   let escopoCam = null;
-  if (config || camadas) {
-    escopoCam = config ? aplicarConfiguracao(config, robos, missoes) : aplicarCamadas(camadas, robos, missoes);
+  if (config) {
+    escopoCam = aplicarConfiguracao(config, robos, missoes);
     opc = { ...opc, tol: escopoCam.tol, proibida: escopoCam.proibida };
     robos = escopoCam.robos; missoes = escopoCam.missoes;
   }
@@ -348,7 +324,7 @@ export function montarCartao({ piloto, dados, esp, robos, missoes, opc = {}, con
   const robosFora = robos.filter(r => exc[r] && exc[r].length === missoes.length);
   const descExc = r => exc[r].length === missoes.length ? `${nomeR(r)} (todas as missões)` : `${nomeR(r)} (${exc[r].join(', ')})`;
   let liberadoTexto;
-  if (!robos.length || !missoes.length) liberadoTexto = 'nada (o escopo das camadas ficou vazio)';
+  if (!robos.length || !missoes.length) liberadoTexto = 'nada (a configuração deixou o escopo vazio)';
   else if (!Object.keys(exc).length) liberadoTexto = 'todos os robôs, todas as missões';
   else if (robosFora.length === robos.length) liberadoTexto = 'nenhum robô';
   else liberadoTexto = 'todos os robôs, todas as missões, exceto: ' + Object.keys(exc).map(descExc).join('; ');
