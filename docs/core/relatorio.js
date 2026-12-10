@@ -129,13 +129,18 @@ function montarFicha({ r, m, condId, b, e, opc, nova, seed0 }) {
 // Resultado em texto: "raspão aos 2,6 s · 1 de 6 · semente 1005".
 export function textoResultadoFicha(f) {
   const g = f.pior;
-  const tempos = f.falhas.filter(x => x.gravidade === g).map(x => fmtTempo(x.t));
+  const ts = f.falhas.filter(x => x.gravidade === g).map(x => x.t);
+  // até dois instantes, um a um ("aos 3,9 e 3,7 s"); mais que isso, o intervalo ("entre 4,5 e 4,8 s")
+  const quando = ts.length <= 2 ? `aos ${juntar(ts.map(fmtTempo))} s`
+    : Math.min(...ts) === Math.max(...ts) ? `aos ${fmtTempo(ts[0])} s` : `entre ${fmtTempo(Math.min(...ts))} e ${fmtTempo(Math.max(...ts))} s`;
   let o;
   if (g === 'travou') o = `travou (${fmtNum(T_MAX)} s)`;
   else if (g === 'quase') o = 'quase-acidente';
-  else o = `${GRAV_TEXTO[g]} aos ${juntar(tempos)} s`;
+  else o = `${GRAV_TEXTO[g]} ${quando}`;
   const sem = f.falhas.map(x => x.semente);
-  return `${o} · ${f.nFalhas} de ${f.n} · semente${sem.length > 1 ? 's' : ''} ${sem.join(', ')}`;
+  const txtSem = sem.length === f.n && f.n > 2 ? `todas as sementes (${sem[0]}–${sem[sem.length - 1]})`
+    : `semente${sem.length > 1 ? 's' : ''} ${sem.join(', ')}`;
+  return `${o} · ${f.nFalhas} de ${f.n} · ${txtSem}`;
 }
 export const textoCausaFicha = f => f.causa === 'defeito'
   ? `defeito do cérebro (referência: ${f.refOk} de ${f.refN})`

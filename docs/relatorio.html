@@ -6,16 +6,51 @@
 <title>Relatório · Validação de cérebros de robô</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ui/base.css">
+<style>
+  /* barra de tela, acima do documento (não sai na impressão) */
+  .barra-doc { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; max-width: 794px; margin: 22px auto 0; padding: 0 4px; font-size: 13px; }
+  .barra-doc label { display: flex; align-items: center; gap: 8px; color: var(--tinta-suave); margin-left: auto; }
+  .barra-doc input { padding: 7px 9px; border: 1px solid var(--linha-forte); border-radius: 6px; width: 220px; color: var(--tinta); }
+  /* o documento A4 */
+  .doc { width: 794px; max-width: 100%; margin: 14px auto 40px; padding: 72px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 6px 24px rgba(0,0,0,.06);
+         font-size: 15px; line-height: 1.55; color: var(--tinta); }
+  .doc .kicker { font-size: 12px; color: var(--tinta-suave); letter-spacing: .6px; text-transform: uppercase; }
+  .doc h1 { margin: 4px 0 14px; font-size: 27px; line-height: 1.2; letter-spacing: -0.3px; text-wrap: balance; }
+  .doc h2 { font-size: 19px; margin: 30px 0 6px; text-wrap: balance; }
+  .doc p, .doc li { text-wrap: pretty; }
+  .doc p { margin: 0 0 8px; }
+  .doc .nota { margin: 4px 0 0; font-size: 13px; color: #3A3F45; }
+  .doc .intro { margin: 0 0 6px; font-size: 14px; }
+  .doc ul { margin: 0; padding-left: 20px; }
+  .dt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; margin: 8px 0 4px; }
+  .dt th, .dt td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--linha-forte); vertical-align: top; }
+  .dt thead th { border-bottom: 1.5px solid var(--tinta); font-weight: 600; }
+  .dt tbody th { font-weight: 600; }
+  .dt tr { break-inside: avoid; }
+  .dt .melhorou { color: var(--melhor-texto); font-weight: 600; }
+  .dt .piorou { color: var(--pior-texto); font-weight: 600; }
+  .dt a { color: inherit; }
+  .box { display: inline-block; width: 64px; height: 18px; border: 1px solid var(--tinta); vertical-align: middle; }
+  .resp-vazio { display: inline-block; min-width: 240px; border-bottom: 1px solid var(--tinta); }
+  .rodape-doc { margin-top: 36px; padding-top: 10px; border-top: 1px solid var(--linha-forte); font-size: 11px; color: var(--tinta-suave); }
+  .carregando { max-width: 794px; margin: 40px auto; color: var(--tinta-suave); }
+  @media print {
+    @page { size: A4; margin: 19mm; }
+    .doc { width: auto; margin: 0; padding: 0; box-shadow: none; font-size: 11.5pt; }
+    .doc a { text-decoration: none; }
+    .doc h2 { break-after: avoid; }
+  }
+</style>
 </head>
 <body>
 <header id="barra"></header>
-<main class="pagina" id="conteudo">
-  <div>
-    <h1>Relatório</h1>
-    <p class="sub">O documento técnico, em A4, para imprimir ou mandar o link.</p>
-  </div>
-  <div class="em-construcao">Em construção. Configuração lida da URL: <span id="config" class="mono"></span></div>
-</main>
+<div class="barra-doc nao-imprimir" id="barra-doc" hidden>
+  <button class="botao escuro" id="b-imprimir">Imprimir / PDF</button>
+  <button class="botao" id="b-json">Baixar JSON</button>
+  <label>Responsável pelo teste <input id="responsavel" type="text" placeholder="nome de quem executou o teste" autocomplete="name"></label>
+</div>
+<div class="carregando" id="carregando">Carregando o pré-cálculo…</div>
+<article class="doc" id="doc" hidden></article>
 <script type="module" src="relatorio.js"></script>
 </body>
 </html>
