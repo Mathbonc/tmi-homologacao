@@ -1,88 +1,48 @@
-# Registro: do experimento ao projeto
+# Registro — Banca de homologação
 
-> **Rascunho.** Escrito pelo assistente a partir das respostas da turma (`dados/respostas-turma.csv`)
-> e das medições do projeto, para o Matheus reescrever com as palavras dele.
+Experimento aplicado com a turma de CIN0055 em 02 e 03/11/2026. Seis pessoas tomaram 24 decisões: cada uma avaliou dois cérebros de robô na **bancada** (testando à mão) e dois pelo **relatório** (40 corridas sorteadas). Dos quatro cérebros, só o 1 estava bom. Os outros três tinham um ponto cego de treino, cada um diferente. As respostas anonimizadas estão em [`dados/respostas-turma.csv`](dados/respostas-turma.csv).
 
-CIN0055 Tendências em Mídia e Interação (CIn/UFPE, 2026.2). Experimento testado com a turma em 02 e
-03/11; projeto final construído depois, a partir do que o experimento mostrou.
+## 1. O que a turma fez que eu não esperava
 
-## 1. O que eu esperava e o que aconteceu
+**Viram a falha e aprovaram mesmo assim.** Eu esperava que o erro típico fosse *não encontrar* o defeito. Os 7 erros foram todos do mesmo tipo: aprovar um cérebro defeituoso. Em 6 deles a pessoa tinha visto o robô falhar. O problema não estava em encontrar o defeito, e sim em saber o que fazer com ele.
 
-Antes do teste, escrevi no README do experimento quatro expectativas. Seis pessoas avaliaram quatro
-cérebros cada uma, 24 decisões no total, comparadas com a verdade medida (o cérebro 1 era bom; os
-outros três tinham uma lacuna de treino).
+**Aprovaram "com exceção".** Várias justificativas liberavam o cérebro e excluíam um robô: "acho que é seguro exceto empilhadeira"; "definitivamente devem ser excluídos o Omni de 3 rodas e o Mecanum 4×4". Eu tinha desenhado uma decisão binária, libero ou não libero. A turma respondeu com uma terceira opção que a ferramenta não oferecia: liberar com restrições.
 
-| O que eu esperava | O que aconteceu |
+**Porcentagem alta virou aprovação.** O cérebro 3 marcava 90–95% de sucesso no relatório e foi aprovado por 4 das 6 pessoas. O cérebro 4, com 70–75%, foi aprovado por 1. Os dois tinham defeitos igualmente reais. O que decidiu foi o número, não onde a falha estava.
+
+**Pesaram a gravidade, não só a contagem.** Apareceram frases como "os erros do omni foram compreensíveis, o do mecanum é de outro nível" e "o quão desastroso / frequência". Para a turma, uma batida e um travamento não valiam a mesma coisa. Meu relatório contava os dois como "falha".
+
+**A bancada deu mais confiança que o relatório, e não errou mais.** A confiança média foi de 4,1 na bancada e 3,3 no relatório. Os acertos foram 9/12 na bancada e 8/12 no relatório. Na bancada o esforço variou muito: de 5 a 64 corridas por cérebro, e uma pessoa cobriu as 49 combinações de robô e missão.
+
+**Já propuseram o processo de certificação.** Eu perguntei só "quem deveria assinar". As respostas foram: fábrica usuária 3, governo 1, certificadora 1, empresa do cérebro 1. Os comentários foram além e desenharam um fluxo:
+
+- "rodar tudo automático mas permitir auditoria humana";
+- "se passar em todos no mundo virtual, aí faz uma nova bateria de testes físicos";
+- uma certificação em camadas, "certificadora outorgada pelo governo + empresa + fábrica".
+
+## 2. O que mudei por causa disso
+
+| O que vi | O que mudou no projeto |
 |---|---|
-| Na bancada, as pessoas testariam os casos óbvios e liberariam cérebros com defeito escondido. | Testaram bastante (de 4 a 58 corridas por cérebro; uma pessoa cobriu as 49 combinações). Os erros não vieram de não achar a falha. |
-| O relatório melhoraria o acerto, mas aumentaria a confiança também nas decisões erradas. | O contrário. A bancada teve um pouco mais de acerto (9 de 12 contra 8 de 12) e também mais confiança: média 4,1 contra 3,3 no relatório. |
-| Ninguém reprovaria sem ver uma falha acontecendo. | O problema foi o inverso: **6 dos 7 erros foram cometidos depois de ver a falha**. |
-| Sobre quem assina, a turma não concordaria, e a maioria rejeitaria a própria empresa do cérebro. | Confirmado em parte: fábrica usuária 3, governo 1, certificadora 1, empresa do cérebro 1. |
+| Aprovar "com exceção" | O veredito deixou de ser libero/não libero. Agora cada combinação de robô e missão recebe uma classe: **liberado**, **testar fisicamente**, **defeito do cérebro** ou **limite físico**. |
+| A porcentagem escondia onde estava a falha | A visão principal é uma grade de robôs × missões que mostra **só as exceções**. Uma taxa alta não esconde mais uma linha inteira vermelha. |
+| "O quão desastroso" | Cada falha tem **gravidade**: batida grave (≥ 0,3 m/s), raspão, travou, quase-acidente. |
+| Viram a falha e não souberam julgar | Entrou um **piloto de referência** (controlador cinemático) que roda as mesmas corridas. Se a referência também falha, é limite físico do robô, não defeito do cérebro. Também entrou o **replay** de cada corrida, com semente reproduzível. |
+| "Nova bateria de testes físicos" | O relatório gera um **plano de teste em campo** só com o que a simulação não garante. |
+| Pedidos de cenários mais difíceis | Entraram **imprevisibilidades**: saída virada, empurrão, ruído no sensor, atraso, obstáculo surgindo. O relatório mede até onde cada cérebro aguenta. |
+| "Rodar automático com auditoria humana" | A ferramenta deixou de ser uma "licença" e virou um **relatório técnico de validação** para técnicos da indústria. O uso principal é testar regressão quando o fabricante atualiza o cérebro. Tirei as assinaturas: na prática eram encenação. A ferramenta não substitui quem certifica; ela entrega a evidência que essa pessoa precisa auditar. |
 
-## 2. O que a turma fez que eu não esperava
+O último ponto me ensinou uma coisa de método. Para comparar duas versões de um cérebro, as duas precisam ser medidas **na mesma base**. Na primeira tentativa, cada versão foi medida no próprio escopo, e isso produziu regressões falsas. Medindo nas mesmas combinações, a versão nova não piora em nada do que a antiga já fazia. Já as quatro rotas que ela passou a cobrir são frágeis.
 
-- **Todos os 7 erros foram liberar um cérebro com defeito.** Ninguém reprovou o cérebro bom.
-- **Quase todos aconteceram depois de ver a falha.** As justificativas explicam por quê:
-  *"acho que é seguro exceto empilhadeira"*; *"definitivamente devem ser excluídos o Omni de 3
-  rodas e o Mecanum 4×4"*; *"problema estaria se tivesse que se mover de costas, mas isso poderia
-  ser resolvido"*. As pessoas não deixaram de ver o defeito: elas queriam **liberar com
-  restrições**, e o site só aceitava sim ou não.
-- **O número do relatório pesou.** O cérebro 3, com 90 a 95% de sucesso no relatório, foi liberado
-  por 4 de 6. O cérebro 4, com 70 a 75%, por 1 de 6. Os dois tinham defeito do mesmo tipo
-  (um conjunto de robôs ou missões em 0%).
-- **A gravidade foi julgada de cabeça.** *"Os erros do omni foram compreensíveis, o do mecanum é de
-  outro nível."* Medido depois: no cérebro 4, o Omni só raspa e o Mecanum bate forte.
-- **A turma desenhou sozinha uma licença em camadas:** *"um nível básico, de agência certificadora
-  independente, outorgado pelo governo; a empresa deve ter seu próprio nível de exigência; e a
-  fábrica vai ver no seu caso específico"*.
+## 3. O que decidi não mudar, e por quê
 
-Com seis pessoas, isto é o que apareceu, não o que ficou provado.
+- **A física da simulação.** Tentei usar atrito do piso, carga e velocidade do motor como perturbações. Não funcionou: nessa física a massa se cancela, e limitar a força do motor quebrou a frota inteira. Preferi ficar com perturbações que de fato mudam o resultado a fingir um realismo que o simulador não tem.
+- **Os cérebros continuam congelados.** Seguem os mesmos quatro do experimento, com os mesmos pontos cegos. Se eu os retreinasse, os resultados da turma perderiam a referência.
+- **Não abri a rede.** Houve um pedido por "mais conhecimento dos modelos". Mas um técnico de fábrica não vai inspecionar pesos de rede neural. O que ele consegue verificar é o comportamento, então a ferramenta continua avaliando o cérebro como caixa-preta.
+- **A ferramenta não decide sozinha.** Ela classifica e aponta o que precisa de teste físico. A decisão final continua sendo de uma pessoa, que foi exatamente o que a turma pediu.
+- **Seis corridas por célula.** Mais corridas dariam mais precisão, mas deixariam a validação lenta demais para ser usada na hora. Seis bastam para separar falha sistemática de azar.
+- **Obstáculos complexos ficaram de fora.** Tenho o obstáculo que surge no caminho. Não fiz cenários completos com obstáculos, porque mudariam o tipo de tarefa para a qual os cérebros foram treinados.
 
-## 3. O que mudei por causa disso
+---
 
-Cada parte do projeto saiu de uma observação do experimento:
-
-| No projeto | Observação que originou |
-|---|---|
-| A licença com restrições, em vez de sim ou não: "liberado para estes robôs, nestas missões, exceto…" | 6 dos 7 erros depois de ver a falha; *"seguro exceto empilhadeira"* |
-| Os robôs nas linhas da grade e as missões nas colunas | A turma achou mais útil variar o robô mantendo a missão |
-| Ícone de gravidade, risco por célula e células amarelas | *"o do mecanum é de outro nível"*; *"o quão desastroso e a frequência com que o problema acontece"* |
-| Replay de qualquer corrida e rastros do robô nas 7 missões | Pediram para ver qualquer caso, não só as 3 piores corridas; *"rodar tudo automático mas permitir auditoria humana"*; *"vários rastros visíveis de uma vez"* |
-| A lista de testes físicos obrigatórios, ordenada por risco | *"se passar em todos no mundo virtual, aí faz uma nova bateria de testes físicos"* |
-| Imprevisibilidades (saída virada, empurrão, ruído, atraso, obstáculo) e a varredura de cada uma | Sugestão direta da turma; *"cenários mais complexos com obstáculos ou situações adversas"* |
-| As três camadas (certificadora, fabricante do cérebro, fábrica) com assinatura de cada uma | A resposta sobre os níveis de exigência; a divisão na pergunta sobre quem assina |
-| "O que falta treinar" e o ciclo com o cérebro 3v2 | *"isso poderia ser resolvido"*: o cérebro 3 retreinado com o que a licença pediu passa a liberar as células que estavam bloqueadas |
-
-Uma parte não veio de uma fala da turma, e sim de uma necessidade da licença com restrições: o
-**piloto de referência**. Para uma restrição ser justa, é preciso saber se a falha é do cérebro ou
-do corpo do robô. Por isso cada célula compara o cérebro com o controlador que gerou os dados de
-treino, nas mesmas corridas. Se a referência também falha, a célula é limite físico e não conta
-contra o cérebro.
-
-## 4. O que decidi não mudar, e por quê
-
-- **A física.** Testei piso escorregadio, carga e motor lento: o cérebro bom e a referência chegam
-  em 100% em quase tudo, e a carga não tem efeito nenhum, porque nesta física a massa se cancela.
-  Limitar a força do motor para a carga importar quebrou a frota em condições normais. Mexer na
-  física teria criado um eixo de licença falso.
-- **Os quatro cérebros do experimento.** Ficaram congelados e viraram o gabarito da ferramenta:
-  ela tem que reencontrar as quatro lacunas plantadas, e reencontra, sem bloquear nada a mais.
-- **A ferramenta não decide.** Ela não diz aprovado ou reprovado; entrega a licença com a evidência
-  e deixa a decisão com as três camadas. O experimento mostrou que o veredito binário era
-  justamente o que atrapalhava.
-- **Não abrir a rede.** Uma pessoa pediu *"mais conhecimento dos modelos"*. A ferramenta explica
-  pelo comportamento (em que situação o cérebro falha), não pelos pesos da rede. Com uma política
-  que não se decompõe, é o que dá para garantir.
-- **Divergências não ficam escondidas.** Se o navegador reproduzir uma corrida com resultado
-  diferente do pré-cálculo, a página avisa.
-- **6 corridas por célula.** Mais corridas deixariam o pré-cálculo muito maior e mais lento. O
-  custo é a resolução: com 6 corridas, qualquer tolerância acima de 83% exige 6 de 6. A página
-  mostra isso no seletor de tolerância em vez de fingir uma precisão que não existe.
-
-## 5. A pergunta ficou mais clara, mais confusa ou mudou?
-
-*Rascunho de resposta, para o Matheus reescrever:* mudou. Eu perguntava se uma ferramenta de testes
-automáticos ajuda as pessoas a decidir ou só dá uma confiança que não deveriam ter. O experimento
-mostrou que a ferramenta achava a falha e que as pessoas viam a falha; o que faltava era uma forma
-de decidir que não fosse sim ou não. A pergunta passou a ser: **o que uma licença precisa dizer,
-e quem precisa assinar cada parte dela, para que liberar com restrição seja seguro?**
+**A pergunta mudou:** comecei perguntando *se* dá para confiar num cérebro de robô genérico; terminei perguntando que evidência um técnico precisa ter na mão para decidir em quais robôs e situações ele pode confiar.
