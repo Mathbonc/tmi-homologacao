@@ -6,15 +6,62 @@
 <title>Robô avulso · Validação de cérebros de robô</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ui/base.css">
+<style>
+  .intro-av { margin: 6px 0 0; color: var(--tinta-suave); font-size: 14px; max-width: 760px; }
+  .lado { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .montagem { flex: 1 1 300px; max-width: 380px; padding: 18px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+  .montagem label.campo { display: flex; flex-direction: column; gap: 4px; }
+  .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .slots label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+  .slots select { padding: 7px; }
+  .exemplos { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--tinta-suave); }
+  .exemplos button { border: 0; background: none; padding: 0; color: var(--primaria); text-decoration: underline; cursor: pointer; font-size: 12px; }
+  .previa { display: flex; gap: 14px; align-items: center; background: var(--fundo); border-radius: 7px; padding: 12px; }
+  .previa canvas { width: 72px; height: 72px; flex: none; }
+  .previa .info { font-size: 13px; }
+  .previa .alerta { color: var(--pior-texto); }
+  .resultado { flex: 999 1 560px; min-width: 0; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .resultado .topo { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .resultado .topo .selo { margin-left: auto; font-size: 13px; padding: 5px 11px; }
+  .selo.fisico { background: #EEEFF0; border-color: #B9BDC2; color: #3A3F45; }
+  .resultado p { margin: 0; font-size: 14px; max-width: 700px; }
+  .resultado .rodape { font-size: 13px; color: var(--tinta-suave); border-top: 1px solid var(--linha); padding-top: 10px; }
+  .resultado .t td.ref { font-family: var(--mono); }
+  .cel.estatica { cursor: default; }
+  .progresso { height: 6px; background: var(--linha); border-radius: 3px; overflow: hidden; }
+  .progresso div { height: 100%; width: 0; background: var(--primaria); transition: width .15s; }
+</style>
 </head>
 <body>
 <header id="barra"></header>
-<main class="pagina" id="conteudo">
+<main class="pagina">
   <div>
     <h1>Robô avulso</h1>
-    <p class="sub">Um robô que não está na frota: o cérebro consegue pilotar?</p>
+    <p class="intro-av">Um robô que não está na frota: o cérebro consegue pilotar? Monte o robô e rode as 7 rotas, com o controlador de referência junto.</p>
   </div>
-  <div class="em-construcao">Em construção. Configuração lida da URL: <span id="config" class="mono"></span></div>
+  <div class="lado">
+    <section class="cartao montagem" aria-labelledby="t-mont">
+      <h2 id="t-mont">Montagem</h2>
+      <div class="exemplos" id="exemplos"></div>
+      <label class="campo">Base <select id="base"></select></label>
+      <div class="slots" id="slots"></div>
+      <div class="previa"><canvas id="cv-robo" width="144" height="144" aria-hidden="true"></canvas><div class="info" id="classe"></div></div>
+      <label class="campo">Cérebro <select id="sel-cerebro"></select></label>
+      <label class="campo">Condição <select id="sel-cond"></select></label>
+      <button class="botao-primario" id="rodar">Rodar 7 rotas × 6 corridas</button>
+    </section>
+    <section class="cartao resultado" aria-live="polite">
+      <div class="topo">
+        <h2>Resultado</h2>
+        <span class="sub" id="res-sub">ainda não calculado</span>
+        <span class="selo" id="res-selo" hidden></span>
+      </div>
+      <div class="progresso" id="progresso" hidden><div id="barra-prog"></div></div>
+      <p id="res-frase">Monte o robô e clique em “Rodar”. O cálculo roda em segundo plano; a página continua respondendo.</p>
+      <div style="overflow-x:auto"><table class="t" id="res-tabela"></table></div>
+      <div class="rodape" id="res-rodape" hidden></div>
+    </section>
+  </div>
 </main>
 <script type="module" src="avulso.js"></script>
 </body>
