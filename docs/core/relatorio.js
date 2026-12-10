@@ -413,3 +413,47 @@ export function descreverCombinacoes(lista) {
     (grupos[ms.length === MISSIONS.length ? 'todas as rotas' : ms.join(', ')] ||= []).push(nomeCurtoRobo(r));
   return Object.entries(grupos).map(([ms, rs]) => `${juntar(rs)} em ${ms}`).join('; ');
 }
+
+// ------------------------------------------------------------------ grade da página Validação
+// Estado de cada combinação robô × rota numa condição, para a grade que só destaca exceções:
+// 'ok' (aprovada), 'melhorou' / 'piorou' (em relação à versão comparada), 'ressalva' (testar em
+// campo), 'defeito' (do cérebro), 'limite' (físico: nem a referência consegue), 'fora' (fora da
+// planta ou do escopo declarado). rel: o objeto de montarRelatorio com a mesma configuração.
+export const ICONE_GRAV = { grave: '✸', raspao: '≈', travou: '◷', quase: '◌' };
+export function estadosDaGrade({ dados, rel, cond = 'nominal' }) {
+  const P = dados.pilotos || dados, esp = P.especialista;
+  const dB = P[rel.piloto][cond], dA = rel.comparar ? P[rel.comparar][cond] : null, dE = esp[cond];
+  if (!dB || !dE || (rel.comparar && !dA)) return null;
+  const opc = { tol: rel.aplicada.tol, proibida: rel.aplicada.proibida };
+  const naPlanta = (r, m) => rel.aplicada.robos.includes(r) && rel.aplicada.missoes.includes(m);
+  const novas = new Set((rel.mudancas?.novas || []).map(c => chave(c.robo, c.missao)));
+  const bloqMin = new Set(rel.bloqueado.filter(i => i.origem === 'minimo').map(i => chave(i.robo, i.missao)));
+  const dentro = c => c === 'liberado' || c === 'testar';
+  const out = {};
+  for (const f of FLEET) {
+    const r = f.id;
+    out[r] = {};
+    for (const m of MISSIONS.map(x => x.id)) {
+      const b = dB[r][m], e = dE[r][m], a = dA ? dA[r][m] : null;
+      const clsB = classificar(b, e, opc), clsA = a ? classificar(a, e, opc) : null;
+      const g = piorDaCelula(b);
+      const tx = `${b.ok}/${b.n}`;
+      let estado, rotulo = '';
+      if (!naPlanta(r, m)) { estado = 'fora'; rotulo = '—'; }
+      else if (clsB === 'limite') { estado = 'limite'; }
+      else if (a && dentro(clsB) && !dentro(clsA)) { estado = 'melhorou'; rotulo = cond === 'nominal' && novas.has(chave(r, m)) ? '▲ novo' : `▲ ${tx}`; }
+      else if (a && !dentro(clsB) && dentro(clsA)) { estado = 'piorou'; rotulo = `▼ ${tx}`; }
+      else if (clsB === 'defeito') { estado = 'defeito'; rotulo = `${tx}${ICONE_GRAV[g] ? ' ' + ICONE_GRAV[g] : ''}`; }
+      else if (cond === 'nominal' && bloqMin.has(chave(r, m))) { estado = 'defeito'; rotulo = 'mín.'; }
+      else if (clsB === 'testar') { estado = 'ressalva'; rotulo = ICONE_GRAV[g] || tx; }
+      else estado = 'ok';
+      out[r][m] = { estado, rotulo, clsB, clsA, gravidade: g, nova: novas.has(chave(r, m)), minimo: bloqMin.has(chave(r, m)),
+                    b: { ok: b.ok, n: b.n }, a: a ? { ok: a.ok, n: a.n } : null, e: { ok: e.ok, n: e.n } };
+    }
+  }
+  return out;
+}
+const piorDaCelula = cel => {
+  const conta = g => cel.g[GRAVIDADES.indexOf(g)];
+  return ['grave', 'raspao', 'travou', 'quase'].find(g => conta(g) > 0) || 'ok';
+};
