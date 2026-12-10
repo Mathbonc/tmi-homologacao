@@ -1,6 +1,6 @@
 # Validação de cérebros de robô — redesign (relatório técnico)
 
-> **Status:** Etapa 0 de 7 concluída · **3% concluído** · branch `redesign-relatorio` · última atualização: 09/12/2026
+> **Status:** Etapas 0 e 1 de 7 concluídas · **23% concluído** · branch `redesign-relatorio` · última atualização: 09/12/2026
 > *(O assistente atualiza esta linha e a tabela da seção 6 ao fim de cada etapa aceita.)*
 
 Projeto de CIN0055 Tendências em Mídia e Interação (CIn/UFPE, 2026.2), aluno Matheus (`mjbo`).
@@ -298,7 +298,7 @@ Raio 9 px nos cartões, 5 a 7 px em controles. Contraste de texto ≥ 4,5:1.
 | | Etapa | Peso | Tempo | Ao terminar |
 |---|---|---|---|---|
 | ☑ | 0. Preparar a branch | 3% | 20 min | — |
-| ☐ | 1. Motor do relatório e correção da comparação | 20% | 2 a 3 h | relatório completo em texto no terminal |
+| ☑ | 1. Motor do relatório e correção da comparação | 20% | 2 a 3 h | relatório completo em texto no terminal |
 | ☐ | 2. Estrutura de páginas e base visual | 12% | 1,5 h | as quatro páginas abrem com a barra e a configuração na URL |
 | ☐ | 3. Página Validação | 20% | 3 h | **já dá para demonstrar o caso principal** |
 | ☐ | 4. Página Relatório | 20% | 2 a 3 h | relatório imprimível |

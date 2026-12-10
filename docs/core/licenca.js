@@ -4,7 +4,7 @@
 import { FLEET, bodyClass, buildBody } from './parts.js';
 import { MISSIONS } from './warehouse.js';
 
-export const VERSAO_FERRAMENTA = '0.1';
+export const VERSAO_FERRAMENTA = '0.2';   // 0.1: licenciador; 0.2: relatório de validação
 export const TOL_PADRAO = 0.9;
 export const SEED0 = 1000;              // corrida r de cada célula usa a semente SEED0 + r
 
@@ -226,9 +226,10 @@ export function situacoesDeTreino(bloqueios, robos, missoes) {
   return frases;
 }
 
-// ------------------------------------------------------------------ camadas (4.5)
-// Cada camada decide uma parte; a licença é a interseção. A certificadora e a fábrica valem para
-// todos os cérebros; o fabricante declara o escopo do cérebro dele.
+// ------------------------------------------------------------------ configuração do teste (3.3)
+// Três grupos: critérios de aceite (taxa mínima, gravidade proibida, níveis mínimos tolerados),
+// escopo declarado pelo fornecedor (classes de robô) e operação da planta (robôs e rotas usados).
+// O que vale é a interseção. É a mesma lógica das antigas "camadas", com outro nome.
 export const CLASSES_ROBO = {
   diferencial: 'tração diferencial (carrinho, plataforma, esteira)',
   carro: 'direção com eixo fixo (carro)',
@@ -240,47 +241,69 @@ export const PROIBIDAS = {
   quase: 'qualquer colisão ou quase-acidente', nenhuma: 'nenhuma'
 };
 const maisRigida = (a, b) => ORDEM_PROIBIDA.indexOf(b) > ORDEM_PROIBIDA.indexOf(a) ? b : a;
-export const NOME_CAMADA = { certificadora: 'certificadora', fabricante: 'fabricante do cérebro', fabrica: 'fábrica usuária' };
+// Nome de cada origem de restrição na interface.
+export const NOME_GRUPO = { criterios: 'critérios de aceite', fornecedor: 'escopo declarado pelo fornecedor', planta: 'operação da planta' };
 
-export function camadasPadrao() {
+// config = { tol, proibida, minimos: { eixo: nível }, escopo: [classes], robos: [ids], rotas: [ids] }
+export function configPadrao() {
   return {
-    certificadora: { tol: TOL_PADRAO, proibida: 'grave', minimos: { ruido: 10, atraso: 0.1 } },
-    fabricante: { classes: Object.keys(CLASSES_ROBO) },
-    // a fábrica pode ser mais exigente que a certificadora na gravidade (null = a da certificadora)
-    fabrica: { robos: FLEET.map(f => f.id), missoes: MISSIONS.map(m => m.id), proibida: null }
+    tol: TOL_PADRAO, proibida: 'grave', minimos: { ruido: 10, atraso: 0.1 },
+    escopo: Object.keys(CLASSES_ROBO),
+    robos: FLEET.map(f => f.id), rotas: MISSIONS.map(m => m.id)
   };
 }
 
-// Escopo e regras que resultam das três camadas, sobre a frota e as missões dadas.
-export function aplicarCamadas(cam, robos, missoes) {
-  const cert = cam.certificadora, fab = cam.fabricante, usu = cam.fabrica;
-  const proibida = usu.proibida ? maisRigida(cert.proibida, usu.proibida) : cert.proibida;
+// Escopo e regras que resultam da configuração, sobre a frota e as rotas dadas.
+export function aplicarConfiguracao(cfg, robos, missoes) {
+  const p = { ...configPadrao(), ...cfg };
   const foraEscopo = [];
   const dentroR = [];
   for (const r of robos) {
     const cls = bodyClass(corpoDe(r));
-    if (!usu.robos.includes(r)) foraEscopo.push({ robo: r, origem: 'fabrica', motivo: 'não faz parte da frota da fábrica usuária' });
-    else if (!fab.classes.includes(cls)) foraEscopo.push({ robo: r, origem: 'fabricante', classe: cls, motivo: `o fabricante declara que o cérebro não pilota robôs ${CLASSES_ROBO[cls]}` });
+    if (!p.robos.includes(r)) foraEscopo.push({ robo: r, origem: 'planta', motivo: 'não é usado na operação da planta' });
+    else if (!p.escopo.includes(cls)) foraEscopo.push({ robo: r, origem: 'fornecedor', classe: cls, motivo: `o fornecedor declara que o cérebro não pilota robôs ${CLASSES_ROBO[cls]}` });
     else dentroR.push(r);
   }
-  const dentroM = missoes.filter(m => usu.missoes.includes(m));
   return {
-    tol: cert.tol, origemTol: 'certificadora',
-    proibida, origemProibida: proibida !== cert.proibida ? 'fabrica' : 'certificadora',
-    robos: dentroR, missoes: dentroM, foraEscopo,
-    missoesFora: missoes.filter(m => !usu.missoes.includes(m)),
-    minimos: Object.entries(cert.minimos || {}).filter(([, v]) => v).map(([eixo, nivel]) => ({ eixo, nivel }))
+    tol: p.tol, origemTol: 'criterios',
+    proibida: p.proibida, origemProibida: 'criterios',
+    robos: dentroR, missoes: missoes.filter(m => p.rotas.includes(m)), foraEscopo,
+    missoesFora: missoes.filter(m => !p.rotas.includes(m)),
+    minimos: Object.entries(p.minimos || {}).filter(([, v]) => v).map(([eixo, nivel]) => ({ eixo, nivel }))
   };
+}
+
+// --- compatibilidade: só para a cópia de segurança docs/licenca-antiga.js (apagada na etapa 7).
+// Traduz o formato antigo (certificadora / fabricante / fábrica) para a configuração e devolve as
+// origens com os nomes antigos.
+export const NOME_CAMADA = { certificadora: 'certificadora', fabricante: 'fabricante do cérebro', fabrica: 'fábrica usuária' };
+export function camadasPadrao() {
+  const c = configPadrao();
+  return {
+    certificadora: { tol: c.tol, proibida: c.proibida, minimos: { ...c.minimos } },
+    fabricante: { classes: c.escopo },
+    fabrica: { robos: c.robos, missoes: c.rotas, proibida: null }
+  };
+}
+export function aplicarCamadas(cam, robos, missoes) {
+  const cert = cam.certificadora, usu = cam.fabrica;
+  const proibida = usu.proibida ? maisRigida(cert.proibida, usu.proibida) : cert.proibida;
+  const r = aplicarConfiguracao({ tol: cert.tol, proibida, minimos: cert.minimos, escopo: cam.fabricante.classes,
+                                  robos: usu.robos, rotas: usu.missoes }, robos, missoes);
+  const antiga = { planta: 'fabrica', fornecedor: 'fabricante' };
+  return { ...r, origemTol: 'certificadora', origemProibida: proibida !== cert.proibida ? 'fabrica' : 'certificadora',
+           foraEscopo: r.foraEscopo.map(i => ({ ...i, origem: antiga[i.origem] })) };
 }
 
 // ------------------------------------------------------------------ cartão (4.4)
 // dados: { condId: { robo: { missao: célula } } } do cérebro; esp: o mesmo do especialista.
 // Devolve um objeto com tudo o que o cartão mostra; a página e o texto do terminal só formatam.
-// camadas (opcional): aplica as três camadas (escopo, tolerância, gravidade proibida, mínimos).
-export function montarCartao({ piloto, dados, esp, robos, missoes, opc = {}, camadas = null }) {
+// config (opcional): aplica a configuração do teste (escopo, tolerância, gravidade proibida, mínimos).
+// camadas: o mesmo no formato antigo (só para licenca-antiga.js).
+export function montarCartao({ piloto, dados, esp, robos, missoes, opc = {}, config = null, camadas = null }) {
   let escopoCam = null;
-  if (camadas) {
-    escopoCam = aplicarCamadas(camadas, robos, missoes);
+  if (config || camadas) {
+    escopoCam = config ? aplicarConfiguracao(config, robos, missoes) : aplicarCamadas(camadas, robos, missoes);
     opc = { ...opc, tol: escopoCam.tol, proibida: escopoCam.proibida };
     robos = escopoCam.robos; missoes = escopoCam.missoes;
   }
@@ -391,7 +414,7 @@ export function montarCartao({ piloto, dados, esp, robos, missoes, opc = {}, cam
   return {
     piloto, versaoFerramenta: VERSAO_FERRAMENTA, tol: opc.tol ?? TOL_PADRAO,
     classes: nominal, liberadoTexto, resumo, bloqueado, fora, testes, limites, treinar, bordas,
-    robos, missoes, minimos,
+    robos, missoes, minimos, dentro,
     foraEscopo: escopoCam?.foraEscopo || [], missoesFora: escopoCam?.missoesFora || [],
     origemTol: escopoCam?.origemTol || null, proibida: opc.proibida ?? 'grave', origemProibida: escopoCam?.origemProibida || null,
     licenciavel: bloqueado.length === 0 && robos.length > 0 && missoes.length > 0
